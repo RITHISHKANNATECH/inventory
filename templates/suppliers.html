@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suppliers | InventoryPro</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #102a43;
+            padding: 25px 18px;
+            color: white
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: #5eead4;
+            margin-bottom: 40px
+        }
+
+        .nav-link {
+            display: block;
+            padding: 14px;
+            color: #dbeafe;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px
+        }
+
+        .nav-link:hover,
+        .active {
+            background: #087e8b
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px
+        }
+
+        .header {
+            margin-bottom: 25px
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 7px
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px
+        }
+
+        .panel h2 {
+            margin-bottom: 20px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            margin-top: 8px
+        }
+
+        textarea {
+            resize: vertical
+        }
+
+        button {
+            background: #087e8b;
+            color: white;
+            border: 0;
+            padding: 13px 22px;
+            border-radius: 7px;
+            margin-top: 18px;
+            cursor: pointer
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0
+        }
+
+        th {
+            color: #64748b
+        }
+
+        .message {
+            padding: 12px;
+            background: #e0f2fe;
+            color: #075985;
+            border-radius: 7px;
+            margin-bottom: 15px
+        }
+
+        @media(max-width:650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto
+            }
+
+            .main {
+                margin: 0;
+                padding: 18px
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">InventoryPro</div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('products_page') }}" class="nav-link">Products</a>
+        <a href="{{ url_for('categories_page') }}" class="nav-link">Categories</a>
+        <a href="{{ url_for('suppliers_page') }}" class="nav-link active">Suppliers</a>
+        <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <h1>Suppliers</h1>
+            <p>Manage your supplier information.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <section class="panel">
+            <h2>Add New Supplier</h2>
+
+            <form method="POST" action="{{ url_for('add_supplier') }}">
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Supplier Name *</label>
+                        <input type="text" name="supplier_name" required>
+                    </div>
+
+                    <div>
+                        <label>Contact Person</label>
+                        <input type="text" name="contact_person">
+                    </div>
+
+                    <div>
+                        <label>Phone Number</label>
+                        <input type="tel" name="phone">
+                    </div>
+
+                    <div>
+                        <label>Email Address</label>
+                        <input type="email" name="email">
+                    </div>
+
+                    <div style="grid-column:1/-1">
+                        <label>Address</label>
+                        <textarea name="address" rows="3"></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit">Add Supplier</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Supplier List</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Supplier</th>
+                            <th>Contact Person</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for supplier in suppliers %}
+                        <tr>
+                            <td>{{ supplier.supplier_id }}</td>
+                            <td><strong>{{ supplier.supplier_name }}</strong></td>
+                            <td>{{ supplier.contact_person or '-' }}</td>
+                            <td>{{ supplier.phone or '-' }}</td>
+                            <td>{{ supplier.email or '-' }}</td>
+                            <td>{{ supplier.address or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6">No suppliers found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</body>
+
+</html>

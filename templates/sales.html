@@ -1,0 +1,534 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sales | InventoryPro</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #102a43;
+            padding: 25px 18px;
+            color: white;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: #5eead4;
+            margin-bottom: 40px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 14px;
+            color: #dbeafe;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .nav-link:hover,
+        .active {
+            background: #087e8b;
+        }
+
+        /* Main Content */
+
+        .main {
+            margin-left: 230px;
+            padding: 35px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .header p {
+            color: #64748b;
+        }
+
+        /* Panels */
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+        }
+
+        /* Form */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #087e8b;
+        }
+
+        .submit-btn {
+            background: #087e8b;
+            color: white;
+            border: 0;
+            padding: 13px 22px;
+            border-radius: 7px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .submit-btn:hover {
+            background: #066874;
+        }
+
+        /* Stock */
+
+        .stock-info {
+            margin-top: 12px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .total-box {
+            margin-top: 20px;
+            padding: 17px;
+            background: #ccfbf1;
+            color: #0f766e;
+            border-radius: 9px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Table */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Action Button */
+
+        .view-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 8px 13px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .view-btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* Messages */
+
+        .message {
+            padding: 12px;
+            background: #e0f2fe;
+            color: #075985;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        /* Responsive */
+
+        @media(max-width:650px) {
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin: 0;
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="brand">InventoryPro</div>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('products_page') }}" class="nav-link">
+            Products
+        </a>
+
+        <a href="{{ url_for('categories_page') }}" class="nav-link">
+            Categories
+        </a>
+
+        <a href="{{ url_for('suppliers_page') }}" class="nav-link">
+            Suppliers
+        </a>
+
+        <a href="{{ url_for('purchases_page') }}" class="nav-link">
+            Purchases
+        </a>
+
+        <a href="{{ url_for('sales_page') }}" class="nav-link active">
+            Sales
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="nav-link">
+            Logout
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <main class="main">
+
+        <div class="header">
+
+            <h1>Sales Management</h1>
+
+            <p>
+                Record product sales and manage outgoing stock.
+            </p>
+
+        </div>
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages() %}
+
+        {% for message in messages %}
+
+        <div class="message">
+            {{ message }}
+        </div>
+
+        {% endfor %}
+
+        {% endwith %}
+
+        <!-- Add Sale Form -->
+
+        <section class="panel">
+
+            <h2>Record New Sale</h2>
+
+            <form method="POST" action="{{ url_for('add_sale') }}">
+
+                <div class="form-grid">
+
+                    <div>
+
+                        <label>Select Product *</label>
+
+                        <select name="product_id" id="product_id" required>
+
+                            <option value="">
+                                Choose Product
+                            </option>
+
+                            {% for product in products %}
+
+                            <option value="{{ product.product_id }}" data-stock="{{ product.quantity }}"
+                                data-price="{{ product.price }}">
+
+                                {{ product.product_name }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="stock-info">
+
+                            Available Stock:
+
+                            <strong id="available_stock">-</strong>
+
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <label>Selling Quantity *</label>
+
+                        <input type="number" id="quantity" name="quantity" min="1" placeholder="Enter quantity"
+                            required>
+
+                    </div>
+
+                    <div>
+
+                        <label>Selling Price per Unit (₹) *</label>
+
+                        <input type="number" id="unit_price" name="unit_price" min="0.01" step="0.01"
+                            placeholder="Enter selling price" required>
+
+                    </div>
+
+                </div>
+
+                <div class="total-box">
+
+                    Total Sales Amount:
+
+                    ₹<span id="total">0.00</span>
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Save Sale
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Sales History -->
+
+        <section class="panel">
+
+            <h2>Sales History</h2>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Sale ID</th>
+                            <th>Sale Date</th>
+                            <th>Total Amount</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for sale in sales %}
+
+                        <tr>
+
+                            <td>
+                                #{{ sale.sale_id }}
+                            </td>
+
+                            <td>
+                                {{ sale.sale_date }}
+                            </td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(sale.total_amount) }}
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for('sale_details', sale_id=sale.sale_id) }}" class="view-btn">
+
+                                    View Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="4" class="empty">
+                                No sales records found.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- JavaScript -->
+
+    <script>
+
+        const productSelect =
+            document.getElementById("product_id");
+
+        const quantityInput =
+            document.getElementById("quantity");
+
+        const priceInput =
+            document.getElementById("unit_price");
+
+        const totalDisplay =
+            document.getElementById("total");
+
+        const stockDisplay =
+            document.getElementById("available_stock");
+
+
+        function calculateTotal() {
+
+            const quantity =
+                Number(quantityInput.value) || 0;
+
+            const price =
+                Number(priceInput.value) || 0;
+
+            totalDisplay.textContent =
+                (quantity * price).toFixed(2);
+
+        }
+
+
+        productSelect.addEventListener("change", function () {
+
+            const selected =
+                this.options[this.selectedIndex];
+
+            if (selected.value) {
+
+                const stock =
+                    Number(selected.dataset.stock);
+
+                stockDisplay.textContent = stock;
+
+                priceInput.value =
+                    selected.dataset.price;
+
+                quantityInput.max = stock;
+
+            } else {
+
+                stockDisplay.textContent = "-";
+
+                priceInput.value = "";
+
+                quantityInput.removeAttribute("max");
+
+            }
+
+            calculateTotal();
+
+        });
+
+
+        quantityInput.addEventListener(
+            "input",
+            calculateTotal
+        );
+
+        priceInput.addEventListener(
+            "input",
+            calculateTotal
+        );
+
+    </script>
+
+</body>
+
+</html>
+```

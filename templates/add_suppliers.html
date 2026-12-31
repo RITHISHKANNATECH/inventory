@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit Supplier' if edit_mode else 'Add Supplier' }} | InventoryPro</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, sans-serif;
+            background: #f3f7fb;
+            color: #1e293b;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 5px 25px rgba(15, 23, 42, .06);
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-size: 27px;
+            color: #102a43;
+        }
+
+        .heading p {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe3ed;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px #10b98118;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        button,
+        .cancel {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #10b981;
+            color: white;
+        }
+
+        button:hover {
+            background: #059669;
+        }
+
+        .cancel {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .flash {
+            padding: 12px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .container {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="heading">
+            <h1>{{ 'Edit Supplier' if edit_mode else 'Add New Supplier' }}</h1>
+            <p>Enter supplier information and contact details.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label>Supplier Name *</label>
+                    <input type="text" name="supplier_name" value="{{ supplier.supplier_name if supplier else '' }}"
+                        placeholder="Enter supplier name" required>
+                </div>
+
+                <div class="field">
+                    <label>Contact Person</label>
+                    <input type="text" name="contact_person"
+                        value="{{ supplier.contact_person or '' if supplier else '' }}" placeholder="Contact person">
+                </div>
+
+                <div class="field">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" maxlength="15" value="{{ supplier.phone or '' if supplier else '' }}"
+                        placeholder="Phone number">
+                </div>
+
+                <div class="field full">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ supplier.email or '' if supplier else '' }}"
+                        placeholder="supplier@example.com">
+                </div>
+
+                <div class="field full">
+                    <label>Address</label>
+                    <textarea name="address"
+                        placeholder="Enter supplier address">{{ supplier.address or '' if supplier else '' }}</textarea>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit">
+                    {{ 'Update Supplier' if edit_mode else 'Save Supplier' }}
+                </button>
+
+                <a href="{{ url_for('suppliers_page') }}" class="cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>

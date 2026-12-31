@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product | InventoryPro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            padding: 35px;
+            color: #1e293b
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #102a43
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 17px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px
+        }
+
+        button,
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 7px;
+            background: #087e8b;
+            color: white;
+            text-decoration: none;
+            cursor: pointer
+        }
+
+        .back {
+            background: #64748b;
+            margin-left: 8px
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Edit Product</h1>
+
+        <form method="POST">
+
+            <label>Product Name *</label>
+            <input type="text" name="product_name" value="{{ product.product_name }}" required>
+
+            <label>Category</label>
+            <select name="category_id">
+                <option value="">Select Category</option>
+                {% for category in categories %}
+                <option value="{{ category.category_id }}" {% if product.category_id==category.category_id %}selected{%
+                    endif %}>
+                    {{ category.category_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Price *</label>
+            <input type="number" name="price" step="0.01" min="0.01" value="{{ product.price }}" required>
+
+            <label>Quantity *</label>
+            <input type="number" name="quantity" min="0" value="{{ product.quantity }}" required>
+
+            <label>Reorder Level</label>
+            <input type="number" name="reorder_level" min="0" value="{{ product.reorder_level }}">
+
+            <label>Description</label>
+            <textarea name="description">{{ product.description or '' }}</textarea>
+
+            <button type="submit">Update Product</button>
+            <a href="{{ url_for('products_page') }}" class="back">Cancel</a>
+
+        </form>
+    </div>
+
+</body>
+
+</html>

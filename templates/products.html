@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | InventoryPro</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 230px;
+            height: 100vh;
+            background: #102a43;
+            padding: 25px 18px;
+            color: white
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: #5eead4;
+            margin-bottom: 40px
+        }
+
+        .nav-link {
+            display: block;
+            padding: 14px;
+            color: #dbeafe;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px
+        }
+
+        .nav-link:hover,
+        .active {
+            background: #087e8b
+        }
+
+        .main {
+            margin-left: 230px;
+            padding: 35px
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px
+        }
+
+        .header h1 {
+            font-size: 28px
+        }
+
+        .add-btn {
+            background: #087e8b;
+            color: white;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 25px
+        }
+
+        .panel h2 {
+            margin-bottom: 20px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            margin-top: 7px
+        }
+
+        textarea {
+            resize: vertical
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .submit {
+            background: #087e8b;
+            color: white;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 7px;
+            margin-top: 18px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0
+        }
+
+        th {
+            color: #64748b;
+            font-size: 13px
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        .message {
+            padding: 12px;
+            background: #e0f2fe;
+            color: #075985;
+            border-radius: 7px;
+            margin-bottom: 15px
+        }
+
+        @media(max-width:900px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto
+            }
+
+            .main {
+                margin: 0;
+                padding: 18px
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">InventoryPro</div>
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('products_page') }}" class="nav-link active">Products</a>
+        <a href="#" class="nav-link">Categories</a>
+        <a href="#" class="nav-link">Suppliers</a>
+        <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <div>
+                <h1>Products</h1>
+                <p>Manage your inventory products</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <section class="panel">
+            <h2>Add New Product</h2>
+
+            <form method="POST" action="{{ url_for('add_product') }}">
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Product Name *</label>
+                        <input type="text" name="product_name" required>
+                    </div>
+
+                    <div>
+                        <label>Category</label>
+                        <select name="category_id">
+                            <option value="">Select Category</option>
+                            {% for category in categories %}
+                            <option value="{{ category.category_id }}">
+                                {{ category.category_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Price (₹) *</label>
+                        <input type="number" name="price" min="0.01" step="0.01" required>
+                    </div>
+
+                    <div>
+                        <label>Quantity *</label>
+                        <input type="number" name="quantity" min="0" required>
+                    </div>
+
+                    <div>
+                        <label>Reorder Level</label>
+                        <input type="number" name="reorder_level" min="0" value="5">
+                    </div>
+
+                    <div>
+                        <label>Description</label>
+                        <input type="text" name="description">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit">Add Product</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Product List</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Reorder Level</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.product_id }}</td>
+                            <td>{{ product.product_name }}</td>
+                            <td>{{ product.category_name or 'Uncategorized' }}</td>
+                            <td>₹{{ product.price }}</td>
+                            <td>{{ product.quantity }}</td>
+                            <td>{{ product.reorder_level }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_product', product_id=product.product_id) }}">Edit</a>
+
+                                <form method="POST"
+                                    action="{{ url_for('delete_product', product_id=product.product_id) }}"
+                                    style="display:inline" onsubmit="return confirm('Delete this product?')">
+                                    <button type="submit" style="background:#dc2626;padding:7px 10px">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7">No products found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+</body>
+
+</html>

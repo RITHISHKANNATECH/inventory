@@ -1,0 +1,222 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sale Details | InventoryPro</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        h1 {
+            color: #102a43;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .info-card {
+            background: #f0fdfa;
+            padding: 18px;
+            border-radius: 9px;
+        }
+
+        .info-card p {
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .info-card strong {
+            color: #0f766e;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 21px;
+            font-weight: bold;
+            color: #087e8b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 11px 18px;
+            background: #087e8b;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media(max-width:650px) {
+            .container {
+                margin: 15px auto;
+                padding: 15px;
+            }
+
+            .info {
+                grid-template-columns: 1fr;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <a href="{{ url_for('sales_page') }}" class="back">
+            ← Back to Sales
+        </a>
+
+        <section class="panel">
+
+            <h1>Sale Details</h1>
+            <p>Complete information about this sales transaction.</p>
+
+            <br>
+
+            <div class="info">
+
+                <div class="info-card">
+                    <p>Sale ID</p>
+                    <strong>#{{ sale.sale_id }}</strong>
+                </div>
+
+                <div class="info-card">
+                    <p>Sale Date</p>
+                    <strong>{{ sale.sale_date }}</strong>
+                </div>
+
+                <div class="info-card">
+                    <p>Total Amount</p>
+                    <strong>₹{{ "%.2f"|format(sale.total_amount) }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Products Sold</h2>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+
+                        <tr>
+                            <td>{{ item.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
+                            <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No products found for this sale.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="total">
+                Total: ₹{{ "%.2f"|format(sale.total_amount) }}
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
+```
