@@ -165,27 +165,22 @@ def register():
         password = request.form.get("password", "")
         confirm_password = request.form.get("confirm_password", "")
 
-        # Check empty fields
         if not username or not password or not confirm_password:
             flash("All fields are required.", "error")
             return render_template("register.html")
 
-        # Username length validation
         if len(username) < 3 or len(username) > 50:
             flash("Username must contain 3 to 50 characters.", "error")
             return render_template("register.html")
 
-        # Password validation
         if len(password) < 6:
             flash("Password must contain at least 6 characters.", "error")
             return render_template("register.html")
 
-        # Confirm password
         if password != confirm_password:
             flash("Passwords do not match.", "error")
             return render_template("register.html")
 
-        # Check existing username
         existing_user = fetch_one(
             "SELECT user_id FROM users WHERE username = %s",
             (username,)
@@ -195,10 +190,8 @@ def register():
             flash("Username already exists. Choose another.", "error")
             return render_template("register.html")
 
-        # Hash password
         hashed_password = generate_password_hash(password)
 
-        # Create account with normal user role
         success = execute_query(
             """
             INSERT INTO users (username, password, role)
@@ -214,6 +207,15 @@ def register():
         flash("Registration failed. Please try again.", "error")
 
     return render_template("register.html")
+
+
+# =====================================================
+# REGISTRATION TEST
+# =====================================================
+
+@app.route("/register-test")
+def register_test():
+    return "Registration route is working!"
 
 
 # =====================================================
